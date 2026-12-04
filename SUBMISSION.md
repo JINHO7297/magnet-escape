@@ -2,11 +2,11 @@
 
 ## 최신 실행본
 
-- `Builds/20261121_161446_UTC_72ad9265/MagnetEscape.app`
-- `Builds/20261121_161446_UTC_72ad9265/MagnetEscape-macOS.zip`
+- `Builds/20261204_150111_UTC_3b2ac280/MagnetEscape.app`
+- `Builds/20261204_150111_UTC_3b2ac280/MagnetEscape-macOS.zip`
 - 같은 폴더의 PLAYING.txt는 한국어 조작 안내다. ZIP에는 안내와 크레딧이 들어 있다.
 
-Unity 2022.3.62f1, macOS Universal. EditMode 20건·PlayMode 47건, Python 회귀 검사 21건이 통과했다. 두 난이도에서 생성된 구간 4곳씩 점프와 대시로 다음 옥상에 착지하는 것을 확인했다. 구간 스트리밍·일회 종료와 점수 저장도 검사했다. 사람의 장시간 주행 난이도 평가는 남아 있다.
+Unity 2022.3.62f1, macOS Universal. EditMode 20건·PlayMode 47건, Python 회귀 검사 21건이 통과했다. 두 난이도에서 생성된 구간 4곳씩 점프와 대시로 다음 옥상에 착지하는 것을 확인했다. 구간 스트리밍·일회 종료·점수 저장과 같은 시드 재도전 초기화도 검사했다. 사람의 장시간 주행 난이도 평가는 남아 있다.
 
 ## 구현 범위
 

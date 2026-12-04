@@ -175,7 +175,7 @@ namespace MagnetEscape
         {
             Panel(new Rect(20, 16, 920, 66));
             Label(new Rect(36, 24, 420, 28), session.IsEndless ? (GameSession.HardEndless ? "어려움 · 무한 질주" : "쉬움 · 무한 질주") : StageInfo.Title(session.Stage), heading);
-            Label(new Rect(600, 24, 330, 28), session.Elapsed.ToString("F2") + "초     충돌 " + session.Deaths, heading);
+            Label(new Rect(600, 24, 330, 28), session.IsEndless ? session.EndlessScore + "점    " + session.Distance.ToString("F0") + "m" : session.Elapsed.ToString("F2") + "초     충돌 " + session.Deaths, heading);
             if (GUI.Button(new Rect(480, 26, 90, 28), "도움말", button))
             {
                 session.SetPaused(true);
@@ -201,49 +201,38 @@ namespace MagnetEscape
                 if (session.HasCheckpoint) Fill(new Rect(18 + 920 * session.RespawnProgress, 80, 4, 10), Gold);
                 ExitIndicator();
             }
-            Panel(new Rect(690, 100, 250, 35));
+            if (!session.IsEndless) Panel(new Rect(690, 100, 250, 35));
             string facilities = session.IsEndless
                 ? "별 " + session.Stars + " / 연속 " + session.Combo + " / 시설 " + session.FacilitiesCompleted
                 : "시설 성공 " + session.FacilitiesCompleted + " / 만든 길 " + session.RoutesBuilt;
-            Label(new Rect(702, 106, 228, 24), facilities, small, Gold);
+            Label(new Rect(702, session.IsEndless ? 54 : 106, 228, 24), facilities, small, Gold);
             if (!session.Paused && !session.Finished)
             {
                 RouteShaper nearest = null;
                 float distance = float.PositiveInfinity;
                 foreach (RouteShaper route in RouteShaper.All)
                     if (route.CanShape(player) && route.StartPoint.x < distance) { nearest = route; distance = route.StartPoint.x; }
-                if (nearest != null)
+                string prompt = session.ShowFacilityFeedback ? session.FacilityFeedback : session.Hint;
+                if (string.IsNullOrEmpty(prompt) && nearest != null) prompt = nearest.Prompt;
+                if (string.IsNullOrEmpty(prompt) && session.Elapsed < 3.5f)
+                    prompt = StageInfo.Definition(session.Stage).OpeningMessage;
+                if (!string.IsNullOrEmpty(prompt))
                 {
-                    Panel(new Rect(280, 152, 640, 36));
-                    Label(new Rect(294, 158, 610, 26), nearest.Prompt, small, Gold);
-                }
-                if (session.ShowFacilityFeedback)
-                {
-                    Panel(new Rect(380, 195, 540, 36));
-                    Label(new Rect(394, 200, 510, 26), session.FacilityFeedback, small, Mint);
-                }
-                else if (session.Elapsed < 3.5f)
-                {
-                    Panel(new Rect(120, 202, 720, 62));
-                    Label(new Rect(138, 212, 680, 46), StageInfo.Definition(session.Stage).OpeningMessage, text, Mint);
+                    Panel(new Rect(20, 446, 920, 38));
+                    Label(new Rect(34, 453, 892, 30), prompt, text, session.ShowFacilityFeedback ? Mint : Gold);
                 }
             }
-            if (!session.Paused && !session.Finished)
+            if (!session.IsEndless && !session.Paused && !session.Finished)
             {
                 Panel(new Rect(20, 100, 250, 42));
                 string pace = session.RankPace;
                 string budget = pace == "C" ? "결승까지 도전!" : session.RankTimeRemaining.ToString("F1") + "초 남음";
-                Label(new Rect(32, 113, 230, 24), session.IsEndless ? "점수 " + session.EndlessScore + " / " + session.Distance.ToString("F0") + "m" : "예상 등급 " + pace + "  /  " + budget, small, Gold);
+                Label(new Rect(32, 113, 230, 24), "예상 등급 " + pace + "  /  " + budget, small, Gold);
             }
             if (!session.Paused && !session.Finished && !string.IsNullOrEmpty(session.Notice))
             {
                 Panel(new Rect(280, 104, 400, 38));
                 Label(new Rect(296, 112, 370, 25), session.Notice, text, Gold);
-            }
-            if (!session.Paused && !session.Finished && !string.IsNullOrEmpty(session.Hint))
-            {
-                Panel(new Rect(120, 414, 720, 56));
-                Label(new Rect(138, 425, 685, 44), session.Hint, text);
             }
             Fill(new Rect(20, 489, 920, 31), new Color(0.025f, 0.05f, 0.07f, 0.9f));
             string backspace = session.IsEndless ? "Backspace 기록 확정" : "Backspace 부활";
@@ -339,13 +328,14 @@ namespace MagnetEscape
             Panel(new Rect(190, 92, 580, 390));
             Label(new Rect(220, 110, 520, 42), GameSession.HardEndless ? "어려움 · 질주 기록" : "쉬움 · 질주 기록", heading, Mint);
             Label(new Rect(220, 152, 520, 50), session.EndlessScore + "점", title, Gold);
-            Label(new Rect(220, 207, 520, 30), session.Distance.ToString("F0") + "m · 별 " + session.Stars + " · 시설 성공 " + session.FacilitiesCompleted, text);
+            Label(new Rect(220, 207, 520, 30), session.Distance.ToString("F0") + "m · 별 " + session.Stars + " · 시설 성공 " + session.FacilitiesCompleted + (GameSession.HardEndless ? " · 링 연결 " + session.RelaysCompleted : ""), text);
             Label(new Rect(220, 240, 520, 24), session.RecordSaved ? "이 기기의 상위 5개 기록" : "기록 저장 실패 / 이번 점수는 위에서 확인하세요", small, Gold);
             var runs = EndlessRecords.Load(GameSession.HardEndless);
             for (int i = 0; i < runs.Count; i++)
                 Label(new Rect(220, 270 + i * 25, 520, 24), (i + 1) + "위   " + runs[i].Score + "점 / " + runs[i].Distance.ToString("F0") + "m / 별 " + runs[i].Stars, small);
-            if (GUI.Button(new Rect(220, 414, 245, 40), "다시 달리기 / R", button)) session.LoadEndless();
-            if (GUI.Button(new Rect(485, 414, 245, 40), "선택 화면 / Enter", button)) session.ShowSelection();
+            if (GUI.Button(new Rect(205, 414, 192, 40), "같은 지형 / Space", button)) session.ReplayCourse();
+            if (GUI.Button(new Rect(405, 414, 158, 40), "새 지형 / R", button)) session.LoadEndless();
+            if (GUI.Button(new Rect(571, 414, 182, 40), "선택 화면 / Enter", button)) session.ShowSelection();
         }
 
         private void Volume(float x, float y)

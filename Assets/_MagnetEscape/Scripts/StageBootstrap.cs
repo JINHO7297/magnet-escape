@@ -86,7 +86,7 @@ namespace MagnetEscape
                 session.Player.RailEnabled = true;
                 session.ConfigureCourse(1000000f, -7f, 0f, 999999f);
                 session.FactoryWall = GameArt.Backdrop(160f);
-                gameObject.AddComponent<EndlessCourse>().Initialize(System.Environment.TickCount);
+                gameObject.AddComponent<EndlessCourse>().Initialize(GameSession.TakeEndlessSeed());
                 return;
             }
             foreach (StageDefinition.RectPlacement item in layout.Platforms)

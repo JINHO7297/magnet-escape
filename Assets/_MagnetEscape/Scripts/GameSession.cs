@@ -36,8 +36,11 @@ namespace MagnetEscape
             FacilityFeedback = label + (IsEndless ? $" +{points}" + (linked ? " · 기술 연속 +100" : "") : " 성공");
             Feedback(Player.transform.position, new Color(.65f, 1f, .8f), GameAudio.Cue.Checkpoint);
         }
+        public int RelaysCompleted { get; private set; }
+
         internal void FinishRelay()
         {
+            RelaysCompleted++;
             BonusPoints += 400;
             FacilityFeedback = "환승 링 연결 +400";
             feedbackTime = Elapsed;
@@ -51,7 +54,11 @@ namespace MagnetEscape
         }
         public static bool HardEndless { get; private set; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetDifficulty() => HardEndless = false;
+        private static void ResetDifficulty()
+        {
+            HardEndless = false;
+            replaySeed = null;
+        }
 
         public void StartEndless(bool hard)
         {
@@ -59,7 +66,27 @@ namespace MagnetEscape
             LoadEndless();
         }
 
-        public void LoadEndless() => OpenScene("Endless");
+        private static int? replaySeed;
+
+        internal static int TakeEndlessSeed()
+        {
+            int seed = replaySeed ?? System.Environment.TickCount;
+            replaySeed = null;
+            return seed;
+        }
+
+        public void ReplayCourse()
+        {
+            if (!IsEndless || !Finished || ChangingScene) return;
+            replaySeed = GetComponent<EndlessCourse>().Seed;
+            OpenScene("Endless");
+        }
+
+        public void LoadEndless()
+        {
+            replaySeed = null;
+            OpenScene("Endless");
+        }
         public PlayerMotor Player;
         public SpriteRenderer FactoryWall;
         public bool Paused { get; private set; }
@@ -270,6 +297,7 @@ namespace MagnetEscape
             }
             if (Finished)
             {
+                if (IsEndless && Input.GetKeyDown(KeyCode.Space)) { ReplayCourse(); return; }
                 if (Input.GetKeyDown(KeyCode.Return))
                 {
                     if (!IsEndless && StageInfo.NextStage(Stage) != 0) LoadStage(StageInfo.NextStage(Stage));

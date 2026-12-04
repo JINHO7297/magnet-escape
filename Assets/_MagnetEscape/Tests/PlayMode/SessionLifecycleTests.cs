@@ -1497,6 +1497,15 @@ namespace MagnetEscape.Tests
                 Assert.That(session.Respawning, Is.False);
                 Assert.That(session.Player.CanMove, Is.False);
                 Assert.That(EndlessRecords.Load().Exists(run => run.Score == score), Is.True);
+                int seed = course.Seed;
+                session.ReplayCourse();
+                yield return null;
+                yield return null;
+                var replay = GameSession.Active;
+                Assert.That(replay.GetComponent<EndlessCourse>().Seed, Is.EqualTo(seed));
+                Assert.That(replay.Finished, Is.False);
+                Assert.That(replay.Stars, Is.Zero);
+                Assert.That(replay.RelaysCompleted, Is.Zero);
             }
             finally
             {
